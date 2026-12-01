@@ -10,33 +10,33 @@ type Project = { index: string; discipline: string; title: string; description: 
 const projects: Project[] = [
   {
     index: '01',
-    discipline: 'VOICE / LEAD SYSTEM',
-    title: 'Every lead, followed up.',
-    description: 'New enquiries are qualified, scored, and routed to the right person in under a minute.',
-    contribution: ['Voice qualification', 'Intent scoring', 'CRM handoff'],
-    outcome: [['100s', 'leads / day'], ['<60s', 'first response'], ['24/7', 'coverage']],
+    discipline: 'PROPERTY / HOME SERVICES',
+    title: 'Every enquiry, handled.',
+    description: 'Answer calls, qualify the need, and book the next step.',
+    contribution: ['Voice', 'Scheduling', 'Handoff'],
+    outcome: [['For', 'realtors + HVAC']],
     visual: 'lead',
-    visualLabel: 'Lead qualification flow',
+    visualLabel: 'Automated enquiry routing flow',
   },
   {
     index: '02',
-    discipline: 'VOICE / PROPERTY',
-    title: 'Every call, understood.',
-    description: 'A property voice system qualifies buyer intent and routes promising conversations to sales.',
-    contribution: ['Inbound + outbound', 'Live qualification', 'Human handoff'],
-    outcome: [['Built', 'tested end to end'], ['Launch', 'regulatory path in progress']],
+    discipline: 'CLIENT INTAKE',
+    title: 'The right call, routed.',
+    description: 'Capture intent, urgency, and context before a person steps in.',
+    contribution: ['Call handling', 'Qualification', 'Follow-up'],
+    outcome: [['For', 'legal + service teams']],
     visual: 'voice',
-    visualLabel: 'Voice agent conversation',
+    visualLabel: 'Automated client intake conversation',
   },
   {
     index: '03',
-    discipline: 'LEGAL / RESEARCH',
-    title: 'Research, ready for action.',
-    description: 'Indian case law and client questions become sourced research, draft documents, and clear next steps.',
-    contribution: ['Case law research', 'Document drafting', 'Lawyer escalation'],
-    outcome: [['Sourced', 'Indian case law'], ['Reviewed', 'human handoff']],
+    discipline: 'KNOWLEDGE / WORKFLOWS',
+    title: 'Expertise, in reach.',
+    description: 'Turn your team’s know-how into useful answers and clear next actions.',
+    contribution: ['Knowledge', 'Workflows', 'Human review'],
+    outcome: [['Built', 'around your work']],
     visual: 'legal',
-    visualLabel: 'Legal research workflow',
+    visualLabel: 'Knowledge and workflow assistant',
   },
 ]
 
@@ -48,7 +48,7 @@ function BrandMark() {
   return <span className="brand-mark" aria-hidden="true"><span /><span /><span /><span /></span>
 }
 
-function Navigation() {
+function Navigation({ onBook }: { onBook: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
@@ -70,7 +70,7 @@ function Navigation() {
     <a href="#top" className="wordmark" aria-label="Automaxions, home"><span className="wordmark-name">AUTOMA<span className="wordmark-x">X</span>IONS</span></a>
     <nav id="primary-navigation" className={`navigation${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation" onKeyDown={event => {
       if (event.key !== 'Tab') return
-      const links = event.currentTarget.querySelectorAll<HTMLAnchorElement>('a')
+      const links = event.currentTarget.querySelectorAll<HTMLElement>('a, button')
       const first = links[0]
       const last = links[links.length - 1]
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
@@ -78,7 +78,7 @@ function Navigation() {
     }}>
       <a href="#work" onClick={close}>Systems</a>
       <a href="#approach" onClick={close}>Method</a>
-      <a className="nav-contact" href={bookingUrl} target="_blank" rel="noopener noreferrer" onClick={close}>Book a call <Arrow diagonal /></a>
+      <button className="nav-contact" type="button" onClick={() => { close(); onBook() }}>Book a call <Arrow diagonal /></button>
     </nav>
     <button ref={toggleRef} className={`menu-toggle${menuOpen ? ' is-open' : ''}`} type="button" aria-expanded={menuOpen} aria-controls="primary-navigation" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} onClick={() => setMenuOpen(value => !value)}><span /><span /></button>
   </header>
@@ -113,8 +113,14 @@ function PointerCue() {
 function SystemArtwork({ type, label, interactive = false }: { type: SystemType; label: string; interactive?: boolean }) {
   const [flowStep, setFlowStep] = useState(0)
   const selectedOutcome = interactive ? (flowStep === 2 ? 0 : flowStep === 3 ? 2 : -1) : 0
+
+  useEffect(() => {
+    if (!interactive || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const interval = window.setInterval(() => setFlowStep(step => (step + 1) % 4), 2300)
+    return () => window.clearInterval(interval)
+  }, [interactive])
   const announcements = ['New enquiry received.', 'Voice qualification in progress.', 'Qualified lead routed to follow-up.', 'Human handoff prepared.']
-  const outcomes = ['Qualified lead', 'Follow-up', 'Human handoff']
+  const outcomes = ['Qualified request', 'Booked next step', 'Human handoff']
 
   return <div className={`system-art system-art--${type}`} role={interactive ? 'group' : 'img'} aria-label={label}>
     <div className="art-topline"><span>FIELD NOTE / {type === 'lead' ? 'VOICE SYSTEM' : type === 'voice' ? 'CALL ROUTING' : 'RESEARCH AGENT'}</span>{interactive ? <button className="art-flow-control" type="button" aria-label={flowStep === 3 ? 'Restart lead qualification flow' : 'Advance lead qualification flow'} onClick={() => setFlowStep(step => step === 3 ? 0 : step + 1)}><span>{String(flowStep + 1).padStart(2, '0')} / 04</span><span>{flowStep === 3 ? 'REPLAY' : 'RUN FLOW'}</span><Arrow /></button> : <span className="art-live"><i /> SYSTEM MAP</span>}</div>
@@ -126,19 +132,19 @@ function SystemArtwork({ type, label, interactive = false }: { type: SystemType;
       <div className="flow-outcomes">{outcomes.map((outcome, index) => <div className={`outcome${index === selectedOutcome ? ' outcome--blue is-current' : ''}`} key={outcome}><i />{outcome}</div>)}</div>
       {interactive && <span className="sr-only" aria-live="polite">{announcements[flowStep]}</span>}
     </div>}
-    {type === 'voice' && <div className="voice-demo"><div className="call-status"><span className="call-ring"><i /></span><div><strong>Inbound conversation</strong><span>Intent-led routing / active</span></div><span className="timer">LIVE</span></div><div className="transcript"><span className="speaker">AGENT</span><p>“I can help you find the right next step. What would you like to know about the property?”</p><span className="speaker speaker--visitor">CALLER</span><p className="reply">“I’d like to learn more and arrange a time to view it.”</p></div><div className="voice-wave" aria-hidden="true">{Array.from({ length: 44 }, (_, i) => <i key={i} style={{ '--wave': `${12 + ((i * 37) % 78)}%` } as React.CSSProperties} />)}</div><div className="call-footer"><span>UNDERSTANDS NATURAL SPEECH</span><span>HUMAN HANDOFF AVAILABLE</span></div></div>}
-    {type === 'legal' && <div className="legal-demo"><aside className="research-sidebar"><span className="research-logo"><BrandMark /> CASE RESEARCH</span><span className="side-caption">WORKSPACE</span><span className="side-active">Research brief</span><span className="side-item">Sources</span><span className="side-item">Draft document</span><div className="side-region"><span className="side-caption">JURISDICTION</span><strong>India</strong></div></aside><div className="research-content"><div className="research-heading"><span>RESEARCH BRIEF / 001</span><span className="research-status"><i /> SOURCES READY</span></div><h3>Question, considered.</h3><div className="research-query">Search case law or statutes<span>QUERY</span></div><div className="source-result"><span className="source-index">01</span><div><strong>Case law &amp; statutes</strong><span>Relevant passages surfaced from the knowledge base.</span></div><Arrow diagonal /></div><div className="source-result"><span className="source-index">02</span><div><strong>Jurisdiction context</strong><span>References organized for review and drafting.</span></div><Arrow diagonal /></div><div className="research-footer"><span>DRAFT FOR PROFESSIONAL REVIEW</span><span>ESCALATION / READY</span></div></div></div>}
+    {type === 'voice' && <div className="voice-demo"><div className="call-status"><span className="call-ring"><i /></span><div><strong>Inbound conversation</strong><span>Intent-led routing / active</span></div><span className="timer">LIVE</span></div><div className="transcript"><span className="speaker">ASSISTANT</span><p>“I can help with that. What should we know before we get started?”</p><span className="speaker speaker--visitor">CALLER</span><p className="reply">“I need some help and would like to book a time.”</p></div><div className="voice-wave" aria-hidden="true">{Array.from({ length: 44 }, (_, i) => <i key={i} style={{ '--wave': `${12 + ((i * 37) % 78)}%` } as React.CSSProperties} />)}</div><div className="call-footer"><span>UNDERSTANDS NATURAL SPEECH</span><span>HUMAN HANDOFF AVAILABLE</span></div></div>}
+    {type === 'legal' && <div className="legal-demo"><aside className="research-sidebar"><span className="research-logo"><BrandMark /> TEAM KNOWLEDGE</span><span className="side-caption">WORKSPACE</span><span className="side-active">Quick answers</span><span className="side-item">Workflow library</span><span className="side-item">Human handoff</span><div className="side-region"><span className="side-caption">YOUR PLAYBOOK</span><strong>Connected</strong></div></aside><div className="research-content"><div className="research-heading"><span>RESEARCH BRIEF / 001</span><span className="research-status"><i /> SOURCES READY</span></div><h3>Answers, with context.</h3><div className="research-query">Search your team knowledge<span>QUERY</span></div><div className="source-result"><span className="source-index">01</span><div><strong>Team playbook</strong><span>Useful guidance, ready when it is.</span></div><Arrow diagonal /></div><div className="source-result"><span className="source-index">02</span><div><strong>Next action</strong><span>Context ready for a human handoff.</span></div><Arrow diagonal /></div><div className="research-footer"><span>DRAFT FOR PROFESSIONAL REVIEW</span><span>ESCALATION / READY</span></div></div></div>}
     <div className="art-coordinate">SYSTEM DEMO <span>/</span> {type === 'lead' ? 'LEAD QUALIFICATION' : type === 'voice' ? 'VOICE ROUTING' : 'LEGAL RESEARCH'}</div>
   </div>
 }
 
-function Hero() {
+function Hero({ onBook }: { onBook: () => void }) {
   return <section className="hero" id="top">
     <div className="hero-grid" aria-hidden="true"><span /><span /><span /><span /><span /></div>
     <div className="hero-layout">
       <div className="hero-copy"><p className="eyebrow hero-eyebrow"><span className="eyebrow-square" /> INDEPENDENT SYSTEMS ENGINEERING</p>
-        <h1>Systems for<br /><span>real work.</span></h1>
-        <div className="hero-lower"><p className="hero-intro">Voice. Workflows. Intelligence.<br />Built around the work that matters.</p><div className="hero-actions"><a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="primary-link">Book a discovery call <Arrow diagonal /></a><a href="#work" className="text-link">See the systems <Arrow /></a></div></div>
+        <h1>Make room for<br /><span>the real work.</span></h1>
+        <div className="hero-lower"><p className="hero-intro">AI for property, legal &amp; home services.</p><div className="hero-actions"><button type="button" className="primary-link" onClick={onBook}>Book a call <Arrow diagonal /></button><a href="#work" className="text-link">Explore systems <Arrow /></a></div></div>
       </div>
       <div className="hero-display"><SystemArtwork type="lead" label="Interactive automated lead qualification flow" interactive /><div className="hero-caption"><span>01 / 03</span><span>One workflow. Clear outcomes.</span><span>EXPLORE SYSTEMS <span className="caption-arrow">↓</span></span></div></div>
     </div>
@@ -149,25 +155,50 @@ function Hero() {
 function Project({ project }: { project: typeof projects[number] }) {
   return <article className={`project project--${project.visual}`}>
     <div className="project-top"><span className="project-number">{project.index} <span>/ 03</span></span><span className="project-discipline">{project.discipline}</span></div>
-    <div className="project-body"><div className="project-copy"><h3>{project.title}</h3><p className="project-description">{project.description}</p><div className="project-contribution"><span className="micro-label">SYSTEM DESIGN</span><div className="contribution-list">{project.contribution.map(item => <span key={item}>{item}</span>)}</div></div><div className="project-outcomes">{project.outcome.map(([value, label]) => <div className="outcome-fact" key={label}><strong>{value}</strong><span>{label}</span></div>)}</div></div><SystemArtwork type={project.visual} label={project.visualLabel} /></div>
+    <div className="project-body"><div className="project-copy"><h3>{project.title}</h3><p className="project-description">{project.description}</p><div className="contribution-list">{project.contribution.map(item => <span key={item}>{item}</span>)}</div><div className="project-outcomes">{project.outcome.map(([value, label]) => <div className="outcome-fact" key={label}><strong>{value}</strong><span>{label}</span></div>)}</div></div><SystemArtwork type={project.visual} label={project.visualLabel} /></div>
   </article>
 }
 
 function Work() {
-  return <section id="work" className="work section-pad"><div className="section-heading"><div><p className="eyebrow"><span className="eyebrow-square" /> SYSTEMS IN THE FIELD</p><h2>Systems that<br /><span>change the work.</span></h2></div><p className="section-aside">Built to make a<br />measurable difference.</p></div><div className="project-list">{projects.map(project => <Project key={project.index} project={project} />)}</div></section>
+  return <section id="work" className="work section-pad">    <div className="section-heading"><div><p className="eyebrow"><span className="eyebrow-square" /> MADE FOR YOUR WORK</p><h2>Less chasing.<br /><span>More moving.</span></h2></div><p className="section-aside">One system.<br />Your way of working.</p></div><div className="project-list">{projects.map(project => <Project key={project.index} project={project} />)}</div></section>
 }
 
-function Approach() {
+function Approach({ onBook }: { onBook: () => void }) {
   const steps = [
-    ['01', 'Find the friction', 'Start with the work that slows people down.'],
-    ['02', 'Design the system', 'Connect tools, automation, and human judgment.'],
-    ['03', 'Make it useful', 'Ship into the workflow. Measure what changes.'],
+    ['01', 'Find the friction'],
+    ['02', 'Build around you'],
+    ['03', 'Keep people in control'],
   ]
-  return <section id="approach" className="approach section-pad"><div className="approach-heading"><p className="eyebrow"><span className="eyebrow-square" /> HOW WE BUILD</p><h2>Less busywork.<br /><span>More done.</span></h2></div><div className="approach-steps">{steps.map(([number, title, detail]) => <article className="approach-step" key={number}><span>{number}</span><h3>{title}</h3><p>{detail}</p></article>)}</div><a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="approach-cta">Let’s map your workflow <Arrow diagonal /></a></section>
+  return <section id="approach" className="approach section-pad"><div className="approach-heading"><p className="eyebrow"><span className="eyebrow-square" /> THE APPROACH</p><h2>Useful by design.<br /><span>Human by default.</span></h2></div><div className="approach-steps">{steps.map(([number, title]) => <article className="approach-step" key={number}><span>{number}</span><h3>{title}</h3></article>)}</div><button type="button" className="approach-cta" onClick={onBook}>Map your workflow <Arrow diagonal /></button></section>
 }
 
-function Contact() {
-  return <section id="contact" className="contact section-pad"><div className="contact-top"><p className="eyebrow"><span className="eyebrow-square" /> HAVE A SYSTEM IN MIND?</p><span className="contact-number">AUTOMA / XIONS</span></div><div className="contact-main"><h2>Bring us<br /><span>the bottleneck.</span></h2><div className="contact-action"><p>Let’s find the work worth changing.</p><a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="primary-link">Start a conversation <Arrow diagonal /></a></div></div><div className="contact-bottom"><span>INDEPENDENT SYSTEMS ENGINEERING</span><span>BUILT AROUND PEOPLE</span></div></section>
+function Contact({ onBook }: { onBook: () => void }) {
+  return <section id="contact" className="contact section-pad"><div className="contact-top"><p className="eyebrow"><span className="eyebrow-square" /> START WITH THE BOTTLENECK</p><span className="contact-number">PROPERTY / LEGAL / SERVICES</span></div><div className="contact-main"><h2>Make work<br /><span>work better.</span></h2><div className="contact-action"><p>Bring one problem. Leave with a next step.</p><button type="button" className="primary-link" onClick={onBook}>Book a conversation <Arrow diagonal /></button></div></div><div className="contact-bottom"><span>BUILT AROUND YOUR TEAM</span><span>PEOPLE STAY IN CONTROL</span></div></section>
+}
+
+function BookingDialog({ onClose }: { onClose: () => void }) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+
+  useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null
+    closeButtonRef.current?.focus()
+    document.body.classList.add('dialog-open')
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onCloseRef.current()
+      if (event.key !== 'Tab') return
+      const focusable = document.querySelectorAll<HTMLElement>('.booking-dialog button, .booking-dialog a, .booking-dialog iframe')
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
+    }
+    document.addEventListener('keydown', handleKey)
+    return () => { document.removeEventListener('keydown', handleKey); document.body.classList.remove('dialog-open'); previousFocus?.focus() }
+  }, [])
+
+  return <div className="dialog-backdrop booking-backdrop" onClick={event => { if (event.target === event.currentTarget) onClose() }}><section className="booking-dialog" role="dialog" aria-modal="true" aria-labelledby="booking-title"><header className="booking-header"><div><p className="eyebrow"><span className="eyebrow-square" /> 20 MIN / NO PRESSURE</p><h2 id="booking-title">Let’s talk through it.</h2></div><button ref={closeButtonRef} type="button" className="dialog-close" aria-label="Close booking dialog" onClick={onClose}>×</button></header><div className="booking-toolbar"><span>Choose a time that works for you.</span><a href={bookingUrl} target="_blank" rel="noopener noreferrer">Open calendar <Arrow diagonal /></a></div><iframe className="booking-frame" src={bookingUrl} title="Book a discovery call with Arslan Abid" loading="eager" referrerPolicy="strict-origin-when-cross-origin" /></section></div>
 }
 
 function LegalDialog({ type, onClose }: { type: 'privacy' | 'terms'; onClose: () => void }) {
@@ -193,6 +224,8 @@ function LegalDialog({ type, onClose }: { type: 'privacy' | 'terms'; onClose: ()
 
 export default function Portfolio() {
   const [dialog, setDialog] = useState<'privacy' | 'terms' | null>(null)
+  const [bookingOpen, setBookingOpen] = useState(false)
   const closeDialog = () => setDialog(null)
-  return <><PointerCue /><Navigation /><main><Hero /><Work /><Approach /><Contact /></main><footer className="site-footer"><a href="#top" className="footer-mark"><BrandMark /> SYSTEMS, BUILT WITH INTENT</a><span>© {new Date().getFullYear()} / AUTOMAXIONS</span><div><button type="button" onClick={() => setDialog('privacy')}>Privacy</button><button type="button" onClick={() => setDialog('terms')}>Terms</button></div></footer>{dialog && <LegalDialog type={dialog} onClose={closeDialog} />}</>
+  const openBooking = () => setBookingOpen(true)
+  return <><PointerCue /><Navigation onBook={openBooking} /><main><Hero onBook={openBooking} /><Work /><Approach onBook={openBooking} /><Contact onBook={openBooking} /></main><footer className="site-footer"><a href="#top" className="footer-mark"><BrandMark /> SYSTEMS, BUILT WITH INTENT</a><div className="footer-socials"><a href="https://www.youtube.com/@arslan_x_ai" target="_blank" rel="noopener noreferrer">YouTube <Arrow diagonal /></a><a href="https://www.linkedin.com/in/arslan-abid-95723024b?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer">LinkedIn <Arrow diagonal /></a></div><span>© {new Date().getFullYear()} / AUTOMAXIONS</span><div><button type="button" onClick={() => setDialog('privacy')}>Privacy</button><button type="button" onClick={() => setDialog('terms')}>Terms</button></div></footer>{bookingOpen && <BookingDialog onClose={() => setBookingOpen(false)} />}{dialog && <LegalDialog type={dialog} onClose={closeDialog} />}</>
 }

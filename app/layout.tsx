@@ -6,16 +6,16 @@ const manrope = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font
 const dmMono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], display: 'swap', variable: '--font-dm-mono' })
 
 export const metadata: Metadata = {
-  title: 'Automaxions — Systems that move work forward',
+  title: 'Automaxions — AI systems for real work',
   description:
-    'Independent systems engineering for voice, workflows, and knowledge. Built around the work that matters.',
+    'Practical AI and automation for property, legal, and home-service teams. Less admin, better follow-through.',
   robots: { index: true, follow: true },
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#ffffff',
+  themeColor: '#f8f9fc',
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
