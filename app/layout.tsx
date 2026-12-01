@@ -6,9 +6,9 @@ const manrope = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font
 const dmMono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], display: 'swap', variable: '--font-dm-mono' })
 
 export const metadata: Metadata = {
-  title: 'Independent AI Systems & Software',
+  title: 'Automaxions — Systems that move work forward',
   description:
-    'Selected work in voice agents, intelligent workflows, and custom software—designed around the real work people need to get done.',
+    'Independent systems engineering for voice, workflows, and knowledge. Built around the work that matters.',
   robots: { index: true, follow: true },
 }
 
